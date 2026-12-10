@@ -1,0 +1,9 @@
+| Task        | Windows (Win32 API)                                                                            | macOS (BSD / DiskArbitration)                                     | Linux (POSIX / UDisks2)                                                   |
+|-------------|------------------------------------------------------------------------------------------------|-------------------------------------------------------------------|---------------------------------------------------------------------------|
+| Device Path | \\.\PhysicalDriveN                                                                             | /dev/rdiskN (raw character device is much faster than /dev/diskN) | /dev/sdX or /dev/mmcblkN                                                  |
+| Enumeration | SetupDiGetClassDevs + IOCTL_STORAGE_QUERY_PROPERTY (check BusTypeSd or RemovableMedia)         | IOKit / DiskArbitration (DADiskCreateFromBSDName)                 | Parse /sys/block/ (removable == 1) or libudev                             |
+| Unmounting  | Lock &amp; dismount every volume on the disk using FSCTL_LOCK_VOLUME and FSCTL_DISMOUNT_VOLUME | Run DADiskUnmount with kDADiskUnmountOptionWhole                  | Call umount2() on all mounted partitions (e.g., /dev/sdb1, /dev/sdb2)     |
+| Opening Raw | CreateFileA with `FILE_FLAG_NO_BUFFERING                                                       | FILE_FLAG_WRITE_THROUGH`                                          | `open("/dev/rdiskN", O_WRONLY                                             |
+| Privileges  | Require Administrator (requireAdministrator in .manifest)                                      | Prompt via AuthorizationExecuteWithPermissions or helper daemon   | Run as root or request file descriptor via UDisks2 D-Bus API (OpenDevice) |
+
+- https://github.com/raspberrypi/rpi-imager/tree/main/src
